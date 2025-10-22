@@ -1,0 +1,20 @@
+<script src="socket.io.js"></script>
+<script>
+  const socket = io("http://localhost:3001", {
+    auth: {
+      token:
+        "JhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTQwNDA5YWYxNDdiZmRlZDdmNDY3NCIsImlhdCI6MTc1OTc3NDI1OCwiZXhwIjoxNzU5Nzc3ODU4fQ.VBxU82byhJfsL4Jr5s-H6JLxVF-E3A81nBKZqkDlmPU",
+    }, // Замени
+  });
+  socket.on("connect", () => console.log("Connected:", socket.id));
+  socket.on("receiveMessage", (message) =>
+    console.log("New message:", message)
+  );
+  socket.on("initialMessages", (messages) =>
+    console.log("Initial messages:", messages)
+  );
+
+  const eventId = "68e40a3eaf147bfded7f4683"; // Замени
+  socket.emit("joinRoom", eventId);
+  socket.emit("sendMessage", { eventId, text: "Test chat message!" });
+</script>
