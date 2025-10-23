@@ -18,7 +18,6 @@ export default function Profile() {
   const [editDescription, setEditDescription] = useState(
     userInfo?.description || ""
   );
-  const [isEditingAvatar, setIsEditingAvatar] = useState(false);
   const [editAvatar, setEditAvatar] = useState(userInfo?.avatar || "");
 
   useEffect(() => {
@@ -72,11 +71,11 @@ export default function Profile() {
     setIsLoading(true);
     setError(null);
     const token = localStorage.getItem("token");
-    const result = await updateProfile(
-      token,
-      editName,
-      userInfo?.description || ""
-    );
+    const result = await updateProfile(token, {
+      name: editName,
+      description: userInfo?.description || "",
+      avatar: userInfo?.avatar || "",
+    });
 
     if (result.success) {
       dispatch(updateUser(result.data.user));
@@ -88,32 +87,6 @@ export default function Profile() {
     setIsEditingName(false);
   }
 
-  // async function handleSaveDescription(e) {
-  //   e.preventDefault();
-
-  //   if (!editDescription.trim()) {
-  //     return setEditDescription("Здесь ничего нет");
-  //   }
-
-  //   setIsLoading(true);
-  //   setError(null);
-  //   const token = localStorage.getItem("token");
-  //   const result = await updateProfile(
-  //     token,
-  //     editDescription,
-  //     userInfo?.name || ""
-  //   );
-
-  //   if (result.success) {
-  //     dispatch(updateUser(result.data.user));
-  //   } else {
-  //     setError(result.error);
-  //   }
-
-  //   setIsLoading(false);
-  //   setIsEditingDescription(false);
-  // }
-
   async function handleSaveDescription(e) {
     e.preventDefault();
 
@@ -122,8 +95,12 @@ export default function Profile() {
     const token = localStorage.getItem("token");
     const result = await updateProfile(
       token,
-      userInfo?.name || "Пользователь",
-      editDescription
+
+      {
+        name: userInfo?.name || "Пользователь",
+        description: editDescription,
+        avatar: userInfo?.avatar || "",
+      }
     );
     if (result.success) {
       dispatch(updateUser(result.data.user));
@@ -136,8 +113,43 @@ export default function Profile() {
   }
 
   function handleAvatarChange(e) {
-    const result = e.target.files[0];
-    console.log(result);
+    const file = e.target.files[0];
+
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      setEditAvatar(e.target.result);
+    };
+
+    console.log(reader);
+
+    reader.readAsDataURL(file);
+  }
+
+  async function handleSaveAvatar(e) {
+    e.preventDefault();
+
+    setIsLoading(true);
+    const token = localStorage.getItem("token");
+
+    const result = await updateProfile(token, {
+      name: userInfo?.name || "Пользователь",
+      description: userInfo?.description || "",
+      avatar: editAvatar,
+    });
+
+    if (result.success) {
+      dispatch(updateUser(result.data.user));
+      setEditAvatar("");
+    } else {
+      setError(result.error);
+    }
+
+    setIsLoading(false);
   }
 
   return (
@@ -150,70 +162,66 @@ export default function Profile() {
             </h2>
             <div className="bg-gradient-to-br from-blue-50 to-white dark:from-gray-800 dark:to-gray-900 rounded-lg shadow-lg p-6 flex flex-col sm:flex-row items-center gap-6">
               <div className="relative">
-                {isEditingAvatar ? (
-                  <form>
-                    <input
-                      onChange={(e) => handleAvatarChange(e)}
-                      type="file"
-                      accept="image/*"
-                    />
-                    <button
-                      type="submit"
-                      className="text-green-600 dark:text-green-400 hover:scale-110 transition-transform duration-200"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth="1.5"
-                        stroke="currentColor"
-                        className="size-6"
+                <img
+                  src={
+                    editAvatar
+                      ? editAvatar
+                      : userInfo?.avatar || "https://picsum.photos/120/120"
+                  }
+                  alt="Фото пользователя"
+                  className="w-28 h-28 rounded-full object-cover shadow-lg border-4 border-blue-100 dark:border-gray-700 transition-transform duration-300 hover:scale-105"
+                />
+                <form onSubmit={(e) => handleSaveAvatar(e)}>
+                  {editAvatar && editAvatar !== userInfo?.avatar ? (
+                    <div className="flex gap-2 mt-2  absolute top-13 right-8">
+                      <button
+                        type="submit"
+                        className="text-green-600 dark:text-green-400 hover:scale-110 transition-transform duration-200"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="m4.5 12.75 6 6 9-13.5"
-                        />
-                      </svg>
-                    </button>
-                    <button
-                      onClick={() => setIsEditingAvatar(false)}
-                      className="text-red-600 dark:text-red-400 hover:scale-110 transition-transform duration-200"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth="1.5"
-                        stroke="currentColor"
-                        className="size-6"
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          strokeWidth="1.5"
+                          stroke="currentColor"
+                          className="size-6"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="m4.5 12.75 6 6 9-13.5"
+                          />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={() => setEditAvatar("")}
+                        className="text-red-600 dark:text-red-400 hover:scale-110 transition-transform duration-200"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M6 18 18 6M6 6l12 12"
-                        />
-                      </svg>
-                    </button>
-                  </form>
-                ) : (
-                  <>
-                    <img
-                      src={userInfo?.avatar || "https://picsum.photos/120/120"}
-                      alt="Фото пользователя"
-                      className="w-28 h-28 rounded-full object-cover shadow-lg border-4 border-blue-100 dark:border-gray-700 transition-transform duration-300 hover:scale-105"
-                    />
-                    <button
-                      onClick={() => setIsEditingAvatar(true)}
-                      className="absolute bottom-0 right-0 text-blue-600 dark:text-blue-300 hover:scale-110 transition-transform duration-200"
-                    >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          strokeWidth="1.5"
+                          stroke="currentColor"
+                          className="size-6"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M6 18 18 6M6 6l12 12"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+                  ) : (
+                    <label htmlFor="avatar-upload" className="cursor-pointer">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
                         strokeWidth={1.5}
                         stroke="currentColor"
-                        className="w-5 h-5"
+                        className="w-5 h-5 absolute bottom-0 right-0 text-blue-600 dark:text-blue-300 hover:scale-110 transition-transform duration-200"
                       >
                         <path
                           strokeLinecap="round"
@@ -221,9 +229,18 @@ export default function Profile() {
                           d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
                         />
                       </svg>
-                    </button>
-                  </>
-                )}
+                      <input
+                        id="avatar-upload"
+                        className="hidden"
+                        onChange={(e) => {
+                          handleAvatarChange(e);
+                        }}
+                        type="file"
+                        accept="image/*"
+                      />
+                    </label>
+                  )}
+                </form>
               </div>
               <div className="flex-1 text-center sm:text-left space-y-3">
                 <div className="flex items-center gap-2">

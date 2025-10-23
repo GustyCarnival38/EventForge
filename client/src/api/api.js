@@ -53,12 +53,12 @@ async function getProfile(token) {
   }
 }
 
-async function updateProfile(token, name, description) {
+async function updateProfile(token, dataProfile) {
   console.log("Sending token:", token);
   try {
     const res = await api.put(
       "/profile",
-      { name, description },
+      { ...dataProfile },
       {
         headers: { Authorization: `Bearer ${token}` },
       }
