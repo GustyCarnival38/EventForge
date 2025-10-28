@@ -9,6 +9,7 @@ import PopularEvents from "./components/PopularEvents";
 import EventsPage from "./components/EventsPage/EventsPage";
 import LoginModal from "./components/LoginModal";
 import Profile from "./components/Profile/Profile";
+import EventForm from "./components/EventForm";
 
 function App() {
   const theme = useSelector((state) => state.theme);
@@ -47,6 +48,7 @@ function App() {
         />
         <Route path="/events" element={<EventsPage />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/create-event" element={<EventForm />} />
       </Routes>
       {isModalOpen ? <LoginModal /> : null}
     </>

@@ -1,5 +1,5 @@
 import { useSelector, useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { logout, updateUser } from "../../store/authSlice";
 import { getProfile, updateProfile } from "../../api/api";
@@ -421,6 +421,16 @@ export default function Profile() {
                   Выйти
                 </button>
               </div>
+            </div>
+            <div class="group relative mt-10 inline-flex">
+              <Link
+                to="/create-event"
+                title=""
+                class="rounded-xl bg-blue-700 px-10 py-3 font-medium text-white transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2 hover:bg-blue-600"
+              >
+                Добавить событие
+              </Link>
+              <div class="-scale-x-100 absolute left-0 -bottom-10 hidden h-10 w-10 -rotate-12 text-blue-600 md:inline-flex"></div>
             </div>
           </section>
 
